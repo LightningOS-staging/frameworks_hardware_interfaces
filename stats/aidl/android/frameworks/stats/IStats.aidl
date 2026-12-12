@@ -35,8 +35,23 @@ interface IStats {
      */
     oneway void reportVendorAtom(in VendorAtom vendorAtom);
 
-    void setPullAtomCallback(int atomId, in @nullable VendorPullAtomMetadata metadata,
-            in IVendorPullAtomCallback callback);
+    /**
+     * Sets a callback for an atom when that atom is to be pulled. The stats service will
+     * invoke pullData in the callback when the stats service determines that this atom needs to be
+     * pulled. This method should not be called by third-party apps.
+     * Atom to callback association is uid scoped. One UID can have 1 pull per atom id,
+     * and assumption is UIDs do not interfere with each other.
+     */
+    @JavaPassthrough(annotation="@android.annotation.RequiresPermission(android.Manifest.permission.REGISTER_STATS_PULL_ATOM)")
+    oneway void setPullAtomCallback(int atomTag, in @nullable VendorPullAtomMetadata metadata,
+                                    in IVendorPullAtomCallback pullerCallback);
 
-    void clearPullAtomCallback(int atomId);
+    /**
+     * Clears a callback for an atom when that atom is to be pulled. Note that any ongoing
+     * pulls will still occur. This method should not be called by third-party apps.
+     * Atom to callback association is uid scoped. One UID can have 1 pull per atom id,
+     * and assumption is UIDs do not interfere with each other.
+     */
+    @JavaPassthrough(annotation="@android.annotation.RequiresPermission(android.Manifest.permission.REGISTER_STATS_PULL_ATOM)")
+    oneway void clearPullAtomCallback(int atomTag);
 }
